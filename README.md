@@ -1,39 +1,62 @@
-# Motobond Industries
+﻿# Motobond Industries
 
-A React/Vite landing page built from the approved Motobond design, paired with an Express REST API and MongoDB. The original browser preview remains in its sibling folder. The React app reuses its tape-roll and carton artwork, motion sequence, copy, product families, and manufacturer references.
+The public automotive tape catalogue, employee stock workspace and admin workspace share an Express API and MongoDB database. The frontend uses React and Vite.
 
-## Run locally
+## Run the assignment demo
 
-1. Install Node.js 22.12 or newer and start a local MongoDB instance, or have a MongoDB Atlas URI ready.
-2. Run npm install (or npm ci when installing from the lockfile).
-3. Copy .env.example to .env. Set MONGODB_URI and generate a JWT_SECRET using the command in that file.
-4. Run npm run dev. Open http://127.0.0.1:5173. The Express API uses port 4000 by default.
-5. Check /api/health to confirm database connectivity. When connected, the first startup seeds the five catalog families and initial company copy without replacing existing values.
+Install Node.js 22.12 or later and run `npm ci`. From the repository root, start each command in a separate terminal.
 
-Without MongoDB, development mode can render the original landing page content. Database-backed actions return a service-unavailable response until the database is configured and the API is restarted.
+| Terminal | Command |
+|---|---|
+| Demo API and MongoDB | `npm run demo:api` |
+| Vite frontend | `npm run dev -w client` |
 
-## Portal accounts
+- [Company website](http://127.0.0.1:5173/)
+- [Employee workspace](http://127.0.0.1:5173/employee/)
+- [Admin workspace](http://127.0.0.1:5173/admin/)
+- [API and database health](http://127.0.0.1:4000/api/health)
 
-Employee and Admin accounts are provisioned through the local CLI. There is no public registration and no default password. Set the MOTOBOND_NEW_USER_PASSWORD environment variable to a unique password of at least 12 characters and at most 72 UTF-8 bytes. Run:
+The first run may download MongoDB. The runner starts a local replica set on port 27180, stores data under the ignored `.motobond-demo/` folder, and starts the API on port 4000. The seed provides 200 fictional inventory SKUs by default, plus the five public tape families. Set `DEMO_PRODUCT_COUNT` in the shell before launch to change the seed size. Rerunning the seed keeps existing stock history.
 
-    npm run create-user -- admin admin@your-company.example "Administrator"
-    npm run create-user -- employee employee@your-company.example "Employee Name" EMP-001
+Both assignment workspaces open without credentials. Anyone who can reach the enabled demo API can change stock and read enquiry records. Run it on loopback or an isolated network with fictional data. Production disables demo API access by default.
 
-Use the intended password separately for each account. Remove the provisioning variable after use. Employee accounts sign in at /employee. Admin accounts sign in at /admin. Admins manage enquiries, edit or deactivate catalog entries, and update landing-page copy and the employee announcement. Enquiries are saved in MongoDB for administrative follow-up. Email delivery is outside this implementation.
+## Use your own MongoDB instance
+
+1. Copy `.env.example` to `.env`. Set `MONGODB_URI` to a MongoDB replica-set or sharded-cluster URI and generate `JWT_SECRET` using the command in the example. Stock writes require transactions.
+2. Run `npm run dev`. Check `/api/health` on port 4000 for database connectivity.
+3. To add fictional inventory, run `npm run seed:demo` against a dedicated demo database. The public catalogue initializes automatically.
+
+The existing authenticated tools are available at `/employee/account` and `/admin/account`. To provision an account, set `MOTOBOND_NEW_USER_PASSWORD` to a unique password of 12–72 UTF-8 bytes, run the relevant command, then clear the variable.
+
+```sh
+npm run create-user -- admin admin@your-company.example "Administrator"
+npm run create-user -- employee employee@your-company.example "Employee Name" EMP-001
+```
 
 ## Build and test
 
-- npm run build compiles the React production bundle.
-- npm test checks HTTP error handling. Set TEST_MONGODB_URI to a suitable test MongoDB server to run the integration cases. The tests create and remove a uniquely named temporary database.
-- npm start serves the REST API and the built frontend from the same origin.
-- For production set NODE_ENV=production, an HTTPS PUBLIC_SITE_URL, a strong JWT_SECRET, and a MongoDB connection string. Rebuild with PUBLIC_SITE_URL present so the build emits the XML sitemap and canonical/Open Graph metadata. Keep the server and browser under the same origin. Set HOST=0.0.0.0 only if your deployment platform requires an external bind, and configure the explicit TRUST_PROXY_HOPS value for the actual proxy topology.
+- `npm run build` builds the production frontend in `client/dist`.
+- `npm test` runs the API suite. Set `TEST_MONGODB_URI` to a disposable replica set to include database integration tests. These tests create and drop uniquely named databases.
+- `npm run test:browser` runs Playwright tests against a separate seeded replica set. Build first. The default channel is locally installed Chrome. Set `PLAYWRIGHT_CHANNEL` to use another installed Playwright channel.
 
-## Files
+## Deploy the public site
 
-- client/src/components contains navigation, visual sections, catalog and enquiry form.
-- client/src/pages/Portal.jsx contains the authenticated portal screens.
-- server/src contains Express routes, Mongoose models, authentication, and account provisioning.
-- shared contains the approved copy and first-run catalog records.
-- client/public/assets contains the SVG logo and the WebP artwork reused from the approved design.
+Build the frontend, then run `npm start` from the same checkout. Express serves the website and API on one origin. Configure `NODE_ENV=production`, an HTTPS `PUBLIC_SITE_URL`, a strong `JWT_SECRET`, and `MONGODB_URI`. Keep `ENABLE_DEMO_PORTALS` disabled on a public deployment.
 
-The 3M and tesa numbers are attributed manufacturer examples. The five initial catalog categories are editable. The homepage uses illustrative imagery for the operating conditions and as a fallback for those catalog families. Set `VITE_CONTACT_EMAIL` to a verified public address to show it in the footer.
+| Setting | Purpose |
+|---|---|
+| `HOST`, `PORT`, `TRUST_PROXY_HOPS` | Network bind, HTTP port, and trusted proxy hops. Match the actual hosting topology. |
+| `CLIENT_ORIGIN`, `PUBLIC_SITE_URL` | Allowed client origin and public origin for metadata, robots and sitemap. |
+| `VITE_CONTACT_EMAIL` | Optional approved footer email. Configure before building. |
+| `VITE_GA_MEASUREMENT_ID` | Optional Google Analytics measurement ID. Configure at build and runtime. |
+| `GOOGLE_SITE_VERIFICATION` | Optional Search Console verification token at runtime. |
+| `ENABLE_DEMO_PORTALS` | Explicitly enable production demo access only on an isolated instance. |
+
+Enquiries are stored in MongoDB for follow-up. Product imagery is illustrative. The 3M and tesa figures are attributed manufacturer examples.
+
+## Project documentation
+
+- [Engineering audit and sprint plan](docs/engineering.md)
+- [Requirements traceability](docs/traceability.md)
+- [REST API and examples](docs/api.md)
+- [Database, transactions and seed data](docs/database.md)

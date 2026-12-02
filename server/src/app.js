@@ -3,7 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import { mountSite } from './site.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
@@ -11,6 +12,7 @@ import { config } from './config.js';
 import { auth } from './auth.js';
 import { adminRoutes, employeeRoutes, publicRoutes } from './resources.js';
 import { errorHandler } from './validation.js';
+import { inventory } from './inventory/routes.js';
 
 const client = fileURLToPath(new URL('../../client/dist', import.meta.url));
 const index = join(client, 'index.html');
@@ -20,6 +22,7 @@ export function createApp({ serveClient = true, log = true } = {}) {
   app.disable('x-powered-by');
   if (config.proxyHops) app.set('trust proxy', config.proxyHops);
   app.use(helmet({ contentSecurityPolicy: { directives: {
+    ...(process.env.VITE_GA_MEASUREMENT_ID ? { scriptSrc: ["'self'", 'https://www.googletagmanager.com'], connectSrc: ["'self'", 'https://*.google-analytics.com','https://*.analytics.google.com','https://*.googletagmanager.com'] } : {}),
     upgradeInsecureRequests: config.production ? [] : null
   } }, strictTransportSecurity: config.production }));
   if (log) app.use(morgan('tiny'));
@@ -43,21 +46,12 @@ export function createApp({ serveClient = true, log = true } = {}) {
   app.use('/api/auth', auth);
   app.use('/api/admin', adminRoutes);
   app.use('/api/employee', employeeRoutes);
+  app.use('/api', inventory);
   app.use('/api', publicRoutes);
   app.use('/api', (_req, res) => res.status(404).json({ message: 'API route not found.' }));
 
   if (serveClient && existsSync(index)) {
-    const homeMarkup = readFileSync(index, 'utf8');
-    const productMarkup = homeMarkup.replaceAll('Motobond Industries | Automotive adhesive tapes', 'Products | Motobond Industries')
-      .replace(/(<link rel="canonical" href="[^"]+\/)(?=")/, '$1products')
-      .replace(/(<meta property="og:url" content="[^"]+\/)(?=")/, '$1products');
-    app.use(express.static(client, { index: false, fallthrough: true }));
-    app.get(['/', '/products', '/employee', '/admin'], (req, res) => {
-      if (req.path === '/employee' || req.path === '/admin') {
-        res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' });
-      }
-      res.type('html').send(req.path === '/products' ? productMarkup : homeMarkup);
-    });
+    mountSite(app,client);
   }
   app.use((_req, res) => res.status(404).send('Page not found.'));
   app.use(errorHandler);

@@ -7,6 +7,7 @@ import { authenticate, authorise } from './auth.js';
 import { requireDatabase } from './db.js';
 import { Content, Enquiry, Product } from './models.js';
 import { fail, valid } from './validation.js';
+import { responses, sendResponse } from './api-responses.js';
 
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const listFields = (key, maxLength, image = false) => [
@@ -15,7 +16,7 @@ const listFields = (key, maxLength, image = false) => [
     .custom(value => !image || /^\/assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g|avif)$/i.test(value))
     .withMessage('Use an approved local image path beginning with /assets/.')
 ];
-const productFields = [
+const productFields = () => [
   body('name').isString().bail().trim().isLength({ min: 2, max: 140 }).withMessage('Enter a product name.'),
   body('slug').isString().bail().isLength({ max: 150 }).matches(slug).withMessage('Enter a lowercase product slug separated by hyphens.'),
   body('category').isString().bail().trim().isLength({ min: 1, max: 60 }).withMessage('Enter a category.'),
@@ -40,12 +41,12 @@ const enquiryFields = [
 
 export const publicRoutes = Router();
 publicRoutes.get('/products', requireDatabase, async (_req, res) => {
-  const items = await Product.find({ status: 'active' }).sort({ order: 1, _id: 1 }).select('-createdAt -updatedAt').lean();
-  res.json({ items });
+  const items = await Product.find({ status: 'active', inventoryOnly: { $ne: true } }).sort({ order: 1, _id: 1 }).select('name slug category description images applications specifications color order status').lean();
+  sendResponse(res, responses.catalogue, { items });
 });
 publicRoutes.get('/content', requireDatabase, async (_req, res) => {
   const content = await Content.findOne({ key: 'site' }).select('intro contact -_id').lean();
-  res.json({ intro: content?.intro ?? defaultContent.intro, contact: content?.contact ?? defaultContent.contact });
+  sendResponse(res, responses.content, { intro: content?.intro ?? defaultContent.intro, contact: content?.contact ?? defaultContent.contact });
 });
 publicRoutes.post('/enquiries',
   rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: 'draft-8', legacyHeaders: false, message: { message: 'Too many enquiries. Try again later.' } }),
@@ -57,7 +58,7 @@ publicRoutes.post('/enquiries',
     const findExisting = () => Enquiry.findOne({ idempotencyKey }).select('+fingerprint').lean();
     const replyToReplay = existing => {
       if (existing?.fingerprint !== fingerprint) fail(409, 'This submission identifier was already used for different details.');
-      return res.json({ id: existing._id });
+      return sendResponse(res, responses.enquiryId, { id: existing._id });
     };
 
     const existing = await findExisting();
@@ -67,7 +68,7 @@ publicRoutes.post('/enquiries',
     }
     try {
       const enquiry = await Enquiry.create({ ...values, idempotencyKey, fingerprint });
-      return res.status(201).json({ id: enquiry.id });
+      return sendResponse(res, responses.enquiryId, { id: enquiry.id }, 201);
     } catch (error) {
       if (error.code !== 11000) throw error;
       return replyToReplay(await findExisting());
@@ -94,11 +95,12 @@ admin.get('/products', async (_req, res) => {
   const items = await Product.find().sort({ order: 1, _id: 1 }).lean();
   res.json({ items });
 });
-admin.post('/products', ...productFields, valid, async (req, res) => {
+admin.post('/products', ...productFields(), valid, async (req, res) => {
   res.status(201).json({ product: await Product.create(req.input) });
 });
-admin.patch('/products/:id', param('id').isMongoId(), ...productFields, valid, async (req, res) => {
+admin.patch('/products/:id', param('id').isMongoId(), ...productFields().map(field=>field.optional()), valid, async (req, res) => {
   const { id, ...fields } = req.input;
+  if (!Object.keys(fields).length) fail(422,'Supply fields to update.');
   const product = await Product.findByIdAndUpdate(id, { $set: fields }, { returnDocument: 'after', runValidators: true });
   if (!product) fail(404, 'Product not found.');
   res.json({ product });

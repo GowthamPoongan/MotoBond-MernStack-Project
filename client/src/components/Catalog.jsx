@@ -57,6 +57,7 @@ function ProductDetails({ product, close }) {
       <p>{product.description}</p>
       {product.applications?.length > 0 && <><h3>Applications</h3><ul>{product.applications.map(item => <li key={item}>{item}</li>)}</ul></>}
       {product.specifications?.length > 0 && <><h3>Specifications</h3><ul>{product.specifications.map(item => <li key={item}>{item}</li>)}</ul></>}
+      <p><Link className="link" to={'/products/'+product.slug} onClick={close}>Product page</Link></p>
       <Link className="button" to={{ pathname: '/', search: '?product=' + encodeURIComponent(product.slug), hash: '#contact' }} onClick={close}>Enquire about this tape</Link>
     </motion.div>
   </dialog>;

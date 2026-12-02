@@ -1,11 +1,12 @@
 import mongoose from 'mongoose';
+import { Vendor, Purchase, Roll, Movement, Operation } from './inventory/models.js';
 import { catalogSeed, defaultContent } from '../../shared/content.js';
 import { story } from '../../shared/story.js';
 import { Content, Enquiry, Product, Session, User } from './models.js';
 
 export async function connectDatabase(uri) {
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
-  await Promise.all([Content, Enquiry, Product, Session, User].map(model => model.createIndexes()));
+  await Promise.all([Content, Enquiry, Product, Session, User, Vendor, Purchase, Roll, Movement, Operation].map(model => model.createIndexes()));
 }
 
 export async function initializeContent() {
@@ -19,6 +20,10 @@ export async function initializeContent() {
     }
   }));
   await Product.bulkWrite(operations);
+  const legacy = Product.find({sku:{$exists:false}}).select('_id').lean().cursor();
+  for await (const product of legacy) {
+    await Product.updateOne({_id:product._id,sku:{$exists:false}},{$set:{sku:'MT-'+String(product._id).toUpperCase()}});
+  }
   await Content.updateOne({ key: 'site' }, {
     $setOnInsert: { ...defaultContent, createdAt: insertedAt, updatedAt: insertedAt }
   }, { upsert: true, setDefaultsOnInsert: true, timestamps: false });

@@ -2,14 +2,25 @@
   "name": "motobond-industries",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12" },
-  "workspaces": ["client", "server"],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
+    "demo:api": "node server/src/demo.js",
+    "seed:demo": "node server/src/seed-demo.js",
+    "test:browser": "playwright test",
     "dev": "concurrently -k -n API,WEB \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
     "start": "npm run start -w server",
     "create-user": "npm run create-user -w server",
     "test": "npm run test -w server"
   },
-  "devDependencies": { "concurrently": "^9.2.1" }
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "concurrently": "^9.2.1"
+  }
 }

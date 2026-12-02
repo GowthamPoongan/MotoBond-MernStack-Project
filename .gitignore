@@ -4,3 +4,7 @@ client/dist/
 .env.*
 !.env.example
 *.log
+.idea/
+.motobond-demo/
+test-results/
+playwright-report/

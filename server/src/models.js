@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { randomUUID } from 'node:crypto';
 import { enquiryStatuses } from '../../shared/content.js';
 
 mongoose.set('bufferCommands', false);
@@ -22,6 +23,11 @@ const sessionSchema = new mongoose.Schema({
 }, { versionKey: false });
 
 const productSchema = new mongoose.Schema({
+  sku: { type: String, unique: true, sparse: true, uppercase: true, trim: true, default: () => 'MT-'+randomUUID().toUpperCase() },
+  tapeType: String, width: Number, thickness: Number, brand: String, manufacturer: String,
+  standardRollLength: Number, purchasePrice: Number, sellingPrice: Number,
+  minimumStock: { type: Number, min: 0, default: 0 },
+  inventoryOnly: { type: Boolean, default: false },
   name: { type: String, required: true, trim: true, maxlength: 140 },
   slug: { type: String, required: true, unique: true, maxlength: 150 },
   category: { type: String, required: true, trim: true, maxlength: 60 },

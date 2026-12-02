@@ -62,7 +62,7 @@ export function Navbar() {
 }
 
 export function Footer() {
-  return <footer><Brand /><nav aria-label="Footer">{links.map(([label, id]) => <Link key={id} to={'/#' + id}>{label}</Link>)}</nav>
+  return <footer><Brand /><nav aria-label="Footer"><Link to="/about">About</Link>{links.map(([label, id]) => <Link key={id} to={'/' + id}>{label}</Link>)}</nav>
     <div className="footer-contact">{contactEmail && <a href={'mailto:' + contactEmail}>{contactEmail}</a>}<small>© Motobond Industries</small></div>
   </footer>;
 }

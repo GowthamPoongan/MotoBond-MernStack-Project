@@ -611,3 +611,6 @@ footer .footer-contact {
     border-top: 1px solid #d9e6dd;
   }
 }
+.company-page { padding-top: var(--nav-h); }
+.company-page .catalog-page { padding-top: 60px; }
+.company-page .company-heading { padding-block: 44px; font-size: clamp(2.4rem, 5vw, 4.5rem); }
