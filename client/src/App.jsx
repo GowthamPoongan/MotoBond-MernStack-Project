@@ -1,8 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { DemoAccessProvider, DemoWorkspace } from './DemoAccess.jsx';
 import { metadata } from '../../shared/metadata.js';
-const Portal = lazy(() => import('./pages/Portal.jsx').then(module => ({ default: module.Portal })));
 const Workspace = lazy(() => import('./inventory/Workspace.jsx'));
 const PublicSite = lazy(() => import('./public-site/PublicSite.jsx'));
 
@@ -48,7 +47,7 @@ export default function App() {
   return <DemoAccessProvider>
     <RouteMetadata />
     <Suspense fallback={<p className="route-loading" role="status">Loading…</p>}><Routes>
-      {['employee','admin'].map(role=><Route key={role} path={'/'+role+'/account'} element={<Portal key={role} role={role}/>}/>)}
+      {['employee','admin'].map(role=><Route key={role+'-account'} path={'/'+role+'/account'} element={<Navigate to={role==='admin'?'/admin/dashboard':'/employee'} replace />}/>)}
       {['employee','admin'].map(role=><Route key={role} path={'/'+role+'/*'} element={<DemoWorkspace role={role}><Workspace key={role} role={role}/></DemoWorkspace>}/>)}
       <Route path="*" element={<PublicSite />} />
     </Routes></Suspense>

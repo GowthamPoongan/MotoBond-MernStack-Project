@@ -248,13 +248,12 @@ test('staff demo opens both dashboards and pending enquiries link to the filtere
   await expect(page.getByRole('combobox', {name:'Enquiry status'})).toHaveValue('pending');
   await expect(page.locator('.ops-record-count')).toContainText(pending.total + (pending.total === 1 ? ' record' : ' records'));
 
-  await page.route('**/api/demo-access', route => route.fulfill({json:{enabled:false}}));
-  await page.goto('/');
-  await expect(page.getByRole('button', {name:'Staff sign in', exact:true})).toBeVisible();
-  await page.goto('/admin/dashboard');
-  await expect(page).toHaveURL(/\/admin\/account$/);
-  await expect(page.getByLabel('Password')).toBeVisible();
-  expect((await request.get('/api/admin/dashboard')).status()).toBe(401);
+  await page.goto('/admin/account');
+  await expect(page).toHaveURL(/\/admin\/dashboard$/);
+  await expect(page.getByLabel('Password')).toHaveCount(0);
+  await page.goto('/employee/account');
+  await expect(page).toHaveURL(/\/employee$/);
+  await expect(page.getByLabel('Password')).toHaveCount(0);
 });
 
 test('all five public tape families have distinct representative or approved roll images', async ({page}) => {

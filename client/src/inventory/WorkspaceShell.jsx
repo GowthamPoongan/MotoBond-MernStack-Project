@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Activity, ArrowDownToLine, Archive, Boxes, CalendarDays, ClipboardList, ExternalLink, LayoutDashboard, Mail, Menu,
-  ArrowLeft, LogOut, PackageMinus, PanelLeftClose, PanelLeftOpen, RefreshCw, Scissors, Search, ShieldCheck, TriangleAlert, Truck, UserRound, X } from 'lucide-react';
+  ArrowLeft, LogOut, PackageMinus, PanelLeftClose, PanelLeftOpen, RefreshCw, Scissors, Search, TriangleAlert, Truck, UserRound, X } from 'lucide-react';
 import { WorkspaceLink } from './navigation.jsx';
 import { Brand } from '../components/Navigation.jsx';
 import { useInspector } from './Inspector.jsx';
@@ -91,10 +91,9 @@ export function WorkspaceShell({ role, title, active, overview, children }) {
           <Icon size={18} aria-hidden="true" /><span>{label}</span>
         </WorkspaceLink>)}
       </div>)}
-      {admin && <div className="ops-admin-profile"><span><UserRound size={24} aria-hidden="true" /></span><div><strong>Administrator</strong><small>Local demo</small></div></div>}
-      <Link className="ops-account" to={base + '/account'} title="Account tools"><ShieldCheck size={18} aria-hidden="true"/><span>Account tools</span></Link>
-      {admin && <Link className="ops-admin-exit" to="/"><LogOut size={18} aria-hidden="true"/><span>Exit demo</span></Link>}
-      {!admin && <div className="ops-employee-profile"><span className="ops-employee-profile-icon"><UserRound size={26} aria-hidden="true" /></span><strong>Employee workspace</strong><small>Local demo</small><Link to="/"><LogOut size={16} aria-hidden="true" />Exit demo</Link></div>}
+      {admin && <div className="ops-admin-profile"><span><UserRound size={24} aria-hidden="true" /></span><div><strong>Administrator</strong><small>Direct access</small></div></div>}
+      {admin && <Link className="ops-admin-exit" to="/"><LogOut size={18} aria-hidden="true"/><span>Exit workspace</span></Link>}
+      {!admin && <div className="ops-employee-profile"><span className="ops-employee-profile-icon"><UserRound size={26} aria-hidden="true" /></span><strong>Employee workspace</strong><small>Direct access</small><Link to="/"><LogOut size={16} aria-hidden="true" />Exit workspace</Link></div>}
     </nav>;
   }
 
