@@ -4,7 +4,7 @@ The public automotive tape catalogue, employee stock workspace and admin workspa
 
 ## Run the assignment demo
 
-Install Node.js 22.12 or later and run `npm ci`. From the repository root, start each command in a separate terminal.
+Install Node.js 22.12 or later and run `npm ci`. From the repository root, run `npm run demo` to start both services, or start each command below in a separate terminal.
 
 | Terminal | Command |
 |---|---|
@@ -41,7 +41,7 @@ npm run create-user -- employee employee@your-company.example "Employee Name" EM
 
 ## Deploy the public site
 
-Build the frontend, then run `npm start` from the same checkout. Express serves the website and API on one origin. Configure `NODE_ENV=production`, an HTTPS `PUBLIC_SITE_URL`, a strong `JWT_SECRET`, and `MONGODB_URI`. Keep `ENABLE_DEMO_PORTALS` disabled on a public deployment.
+Build the frontend, then run `npm start` from the same checkout. Express serves the website and API on one origin. Configure `NODE_ENV=production`, an HTTPS `PUBLIC_SITE_URL`, a strong `JWT_SECRET`, and `MONGODB_URI`. Credential-free staff demos are disabled in production. Use the authenticated staff account routes on deployed instances.
 
 | Setting | Purpose |
 |---|---|
@@ -50,7 +50,7 @@ Build the frontend, then run `npm start` from the same checkout. Express serves 
 | `VITE_CONTACT_EMAIL` | Optional approved footer email. Configure before building. |
 | `VITE_GA_MEASUREMENT_ID` | Optional Google Analytics measurement ID. Configure at build and runtime. |
 | `GOOGLE_SITE_VERIFICATION` | Optional Search Console verification token at runtime. |
-| `ENABLE_DEMO_PORTALS` | Explicitly enable production demo access only on an isolated instance. |
+| `ENABLE_DEMO_PORTALS` | Enable credential-free workspaces for the local sample database. The demo runner sets it; production always refuses it. |
 
 Enquiries are stored in MongoDB for follow-up. Product imagery is illustrative. The 3M and tesa figures are attributed manufacturer examples.
 

@@ -1,0 +1,132 @@
+/* Employee workspace presentation. Shared account and administrator screens keep their existing design. */
+.ops--employee { --ops-side: clamp(190px,15vw,250px); background: #f8faf9; }
+.ops--employee.is-collapsed { --ops-side: 62px; }
+.ops--employee .ops-bar { background: #fff; }
+.ops--employee .ops-bar-inner { gap: 11px; }
+.ops-workspace.ops--employee :is(.ops-shell,.ops-bar-inner,.ops-toolbar-meta) { max-width: none; }
+.ops-workspace.ops--employee .ops-shell .ops-body { padding: clamp(13px,1.5vw,26px); }
+.ops--employee .ops-toolbar-context { font-size: .76rem; }
+.ops--employee .ops-toolbar-context strong { font-size: .98rem; }
+.ops--employee .ops-toolbar-search input { background: #eef3f1; }
+.ops-employee-back-site { color: #145c40; font-size: .83rem; font-weight: 750; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.ops--employee .ops-toolbar-meta { min-height: 23px; }
+.ops--employee .ops-sidebar { min-height: calc(100dvh - var(--ops-toolbar-height)); background: linear-gradient(180deg,#eff6f1,#f3f8f4); }
+.ops--employee .ops-sidebar nav { padding: 17px 11px; gap: 16px; }
+.ops--employee .ops-nav-group { gap: 5px; }
+.ops--employee .ops-sidebar .ops-nav-group a, .ops--employee .ops-mobile-drawer .ops-nav-group a { border-radius: 9px; min-height: 42px; font-size: .87rem; }
+.ops--employee .ops-sidebar .ops-nav-group a[aria-current="page"], .ops--employee .ops-mobile-drawer .ops-nav-group a[aria-current="page"] { background: #076540; color: #fff; box-shadow: none; }
+.ops--employee .ops-nav-group + .ops-nav-group { border-top: 1px solid #d4e1da; padding-top: 10px; }
+.ops--employee .ops-nav-group + .ops-nav-group a { background: #ffffff90; border: 1px solid #dce6df; }
+.ops--employee .ops-nav-group + .ops-nav-group a:first-of-type:not([aria-current="page"]) { background: #e1f1f3; border-color: #e1f1f3; }
+.ops--employee .ops-account { margin-top: 0; }
+.ops-employee-profile { display: grid; justify-items: center; gap: 6px; background: #e4f1e7; border-radius: 14px; padding: 13px 9px; margin-top: 2px; color: #18382e; text-align: center; }
+.ops-employee-profile small { color: #516b60; font-size: .76rem; }
+.ops-employee-profile-icon { display: grid; place-items: center; width: 53px; height: 53px; border-radius: 50%; background: #fff; color: #207251; }
+.ops--employee .ops-employee-profile a { width: 100%; margin-top: 4px; background: #fff; justify-content: center; }
+.ops--employee.is-collapsed .ops-sidebar .ops-employee-profile { display: none; }
+
+.ops-employee-dashboard { gap: 16px; }
+.ops-employee-dashboard .ops-dashboard-heading h1 { color: #102d26; font-size: clamp(2rem,3.1vw,3.15rem); }
+.ops-employee-dashboard .ops-section-heading h2 { color: #132e27; font-size: 1.24rem; }
+.ops-employee-dashboard .ops-summary-strip { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; border: 0; background: transparent; }
+.ops .ops-employee-dashboard a.ops-summary-item {
+  grid-template-columns: auto minmax(0,1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 9px; padding: 12px 10px; border: 1px solid transparent; border-radius: 11px;
+  background: var(--tile,#e8f5ef);
+}
+.ops-employee-dashboard .ops-summary-item[data-tone="sage"] { --tile: #eaf4eb; }
+.ops-employee-dashboard .ops-summary-item[data-tone="amber"] { --tile: #fdf2df; }
+.ops-employee-dashboard .ops-summary-item[data-tone="rose"] { --tile: #fcebed; }
+.ops-employee-dashboard .ops-summary-item:hover { filter: brightness(.97); }
+.ops-employee-dashboard .ops-summary-icon { display: block; grid-column: 1; grid-row: 1 / 3; }
+.ops-employee-dashboard .ops-summary-item[data-tone="amber"] .ops-summary-icon { color: #a96305; }
+.ops-employee-dashboard .ops-summary-item[data-tone="rose"] .ops-summary-icon { color: #ab3d27; }
+.ops-employee-dashboard .ops-summary-item > span { grid-column: 2 / -1; color: #263f36; line-height: 1.2; }
+.ops-employee-dashboard .ops-summary-item > strong { grid-column: 2; font-size: clamp(1.1rem,1.65vw,1.6rem); white-space: nowrap; color: #132e27; }
+.ops-employee-dashboard .ops-summary-item > svg:last-child { grid-column: 3; width: 13px; opacity: .78; }
+.ops-dashboard:not(.ops-employee-dashboard) .ops-summary-icon { display: none; }
+.ops-employee-dashboard .ops-dashboard-columns { grid-template-columns: minmax(0,2fr) minmax(250px,1fr); align-items: stretch; }
+.ops-employee-dashboard .ops-dash-section { border-radius: 12px; box-shadow: 0 2px 7px #20372b07; }
+.ops-employee-activity-column { display: grid; gap: 10px; grid-template-rows: minmax(94px, 135px) 1fr; min-width: 0; }
+.ops-employee-tape-banner { position: relative; margin: 0; overflow: hidden; border: 1px solid #dce8df; border-radius: 12px; background: #e1eee7; }
+.ops-employee-tape-banner img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: right 71%; }
+.ops-employee-tape-banner figcaption { position: absolute; right: 7px; bottom: 7px; padding: 3px 6px; border-radius: 5px; background: #173a30ed; color: #fff; font-size: .65rem; }
+.ops--employee .ops-feed li { align-items: center; }
+.ops-employee-activity-column .ops-feed li > div:first-of-type { flex: 1; text-align: left; }
+.ops-employee-activity-column .ops-feed li > div:last-child { justify-items: end; text-align: right; }
+.ops-employee-activity-column .ops-feed li > div:last-child > strong { background: #e4f4e8; border-radius: 12px; padding: 1px 7px; }
+.ops-employee-activity-column .ops-feed li[data-tone="blue"] > div:last-child > strong { background: #ddf0fc; }
+.ops-employee-activity-column .ops-feed li[data-tone="rose"] > div:last-child > strong { background: #fcebed; }
+.ops-event-icon { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; color: #176242; background: #e3f3e7; }
+.ops-event-icon.blue { color: #174d68; background: #def0fc; }
+.ops-event-icon.rose { color: #9a3b26; background: #fcebed; }
+.ops-event-icon.amber { color: #9b5700; background: #fff2dd; }
+
+.ops-employee-dashboard .ops-movement-chart [data-series="received"] { background: #08714b; }
+.ops-employee-dashboard .ops-movement-chart [data-series="cut"] { background: #63bce9; }
+.ops-employee-dashboard .ops-movement-chart [data-series="damaged"] { background: #efad40; }
+.ops-employee-dashboard .ops-chart-track { height: clamp(145px,14vw,174px); }
+.ops-employee-dashboard .ops-chart-columns::before { background: repeating-linear-gradient(to bottom, transparent 0 calc(25% - 1px), #dce7e0 calc(25% - 1px) 25%); }
+.ops-employee-dashboard .ops-chart-selection { background: #e8f4ec; }
+.ops-employee-dashboard .ops-chart-selection strong { display: inline-block; background: #d5eddb; border-radius: 5px; padding: 1px 6px; }
+.ops-chart-tooltip { position: absolute; z-index: 2; width: min(144px,45%); transform: translateX(-50%); pointer-events: none; top: 5px; padding: 7px 8px; border-radius: 7px; background: #174837; color: #fff; box-shadow: 0 6px 15px #14392b35; font-size: .72rem; }
+.ops-chart-tooltip span { display: flex; gap: 7px; justify-content: space-between; }
+.ops-chart-tooltip i { width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; display: inline-block; }
+.ops--employee .ops-record-table th { background: #e1efe5; }
+.ops--employee .ops-stock-status { border-radius: 999px; padding: 4px 9px; background: #e2f5e3; color: #20533a; }
+.ops--employee .ops-stock-status::before { display: inline-block; content: ''; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #16834d; vertical-align: 1px; }
+.ops--employee .ops-stock-status[data-stock="Low stock"], .ops--employee .ops-stock-status[data-stock="Out of stock"] { background: #fff0d6; color: #794611; }
+.ops--employee .ops-stock-status[data-stock="Low stock"]::before, .ops--employee .ops-stock-status[data-stock="Out of stock"]::before { background: #b86f05; }
+.ops--employee .ops-stock-status[data-stock="Inactive"]::before { background: #6b7a73; }
+.ops--employee .ops-inspect-button { border: 1px solid #a5ccb5; border-radius: 6px; background: #fff; padding: 4px 8px; }
+
+.ops-notifications { position: relative; flex: none; }
+.ops--employee .ops-notifications .ops-bell { position: relative; display: grid; place-items: center; width: 40px; min-height: 40px; padding: 5px; background: #066644; color: #fff; border-color: #066644; border-radius: 9px; }
+.ops-bell-count { position: absolute; top: -5px; right: -5px; height: 18px; min-width: 18px; display: grid; place-items: center; background: #ffcb68; color: #482d0c; border-radius: 999px; font-size: .66rem; border: 1px solid #fff; font-weight: 800; }
+.ops-notification-panel { position: absolute; z-index: 29; top: calc(100% + 10px); right: 0; width: min(345px,calc(100vw - 22px)); max-height: min(560px,75dvh); overflow: auto; background: #fff; border: 1px solid #d7e6dc; border-radius: 13px; box-shadow: 0 12px 30px #173c2d33; padding: 11px; }
+.ops-notification-panel[hidden] { display: none; }
+.ops-notification-heading { display: flex; justify-content: space-between; align-items: center; gap: 5px; padding-bottom: 7px; }
+.ops-notification-heading h2 { margin: 0; font-size: 1.15rem; }
+.ops--employee .ops-notification-heading button { font-size: .73rem; white-space: nowrap; }
+.ops-notification-panel ul { padding: 0; margin: 0; list-style: none; }
+.ops-notification-panel li { border-block-end: 1px solid #e4ece6; }
+.ops-notification-panel li > a, .ops--employee .ops-notification-panel li > button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; text-align: left; border: 0; border-radius: 7px; background: transparent; padding: 8px 3px; color: #18332c; }
+.ops-notification-panel li > :is(a,button):hover, .ops-notification-panel li > :is(a,button):focus-visible { background: #eef5ef; }
+.ops-notification-panel li strong, .ops-notification-panel li small { display: block; overflow-wrap: anywhere; }
+.ops-notification-panel li strong { font-size: .82rem; }
+.ops-notification-panel li small { color: #49655b; font-size: .72rem; }
+.ops-unread-dot { width: 7px; height: 7px; border-radius: 50%; background: #08734b; }
+.ops-notification-history { display: flex; align-items: center; justify-content: space-between; padding: 9px 3px 2px; color: #146344; font-size: .8rem; font-weight: 750; }
+@media(max-width:1120px) {
+  .ops-employee-dashboard .ops-summary-item > svg:last-child { display: none; }
+  .ops .ops-employee-dashboard a.ops-summary-item { grid-template-columns: auto minmax(0,1fr); }
+  .ops-employee-dashboard .ops-summary-item > strong { font-size: 1.16rem; }
+}
+@media(max-width:970px) { .ops-employee-dashboard .ops-dashboard-columns { grid-template-columns: minmax(0,1fr); } }
+@media(max-width:860px) {
+  .ops--employee .ops-bar-inner { grid-template-columns: auto minmax(0,1fr) auto auto auto; gap: 6px; }
+  .ops--employee .ops-toolbar-context { display: none; }
+  .ops--employee .ops-notifications { grid-column: 5; grid-row: 1; }
+  .ops--employee .ops-toolbar-search { grid-column: 1 / 4; }
+  .ops-employee-back-site { grid-column: 4 / 6; grid-row: 2; justify-self: end; font-size: .72rem; gap: 3px; }
+  .ops-employee-back-site svg { width: 12px; }
+  .ops-employee-activity-column { grid-template-rows: 94px 1fr; }
+}
+@media(max-width:660px) {
+  .ops-employee-dashboard .ops-summary-strip { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ops-employee-dashboard .ops-chart-track { height: 142px; }
+}
+@media(max-width:350px) {
+  .ops--employee .ops-bar .brand img { width: 97px; }
+  .ops-employee-dashboard .ops-summary-item > strong { font-size: 1.02rem; }
+  .ops-employee-dashboard .ops-summary-icon { width: 19px; }
+}
+
+/* The Employee inventory list shares the Admin table's bounded row scroll. */
+.ops-workspace.ops-employee-inventory { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.ops-employee-inventory .ops-shell { min-height: 0; height: 100%; align-items: stretch; }
+.ops-employee-inventory .ops-sidebar { top: 0; min-height: 0; max-height: 100%; }
+.ops-employee-inventory .ops-record-scroll { height: 100%; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; }
+.ops-employee-inventory .ops-table-scroll { overflow: auto; overscroll-behavior: contain; }
+.ops-workspace.ops-employee-inventory .ops-record-table th { top: 0; }

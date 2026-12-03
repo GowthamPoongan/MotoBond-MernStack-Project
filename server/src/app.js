@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { config } from './config.js';
+import { demoAccessEnabled } from './demo-access.js';
 import { auth } from './auth.js';
 import { adminRoutes, employeeRoutes, publicRoutes } from './resources.js';
 import { errorHandler } from './validation.js';
@@ -43,6 +44,7 @@ export function createApp({ serveClient = true, log = true } = {}) {
     const ready = mongoose.connection.readyState === 1;
     res.status(ready ? 200 : 503).json({ ok: ready, database: ready ? 'connected' : 'unavailable' });
   });
+  app.get('/api/demo-access', (req, res) => res.json({ enabled: demoAccessEnabled(req) }));
   app.use('/api/auth', auth);
   app.use('/api/admin', adminRoutes);
   app.use('/api/employee', employeeRoutes);

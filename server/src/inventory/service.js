@@ -68,6 +68,10 @@ export async function changeStock(input, session, type) {
   const roll = await Roll.findOne({ rollId, productId: input.productId }).session(session);
   if (!roll) fail(404, 'Roll not found for the selected product.');
   const previousLength = roll.remainingLength;
+  if (type === 'STOCK_CUT' && input.expectedRemainingLength !== undefined &&
+      positive(input.expectedRemainingLength, 'preview balance') !== previousLength) {
+    fail(409, 'This roll changed. Review its refreshed balance before retrying.');
+  }
   const reason = note(input.reason);
   let newLength;
   if (type === 'STOCK_ADJUSTED') {

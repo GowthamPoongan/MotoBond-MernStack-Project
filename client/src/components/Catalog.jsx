@@ -91,9 +91,9 @@ export function ProductCatalog({ products, standalone = false }) {
   </section>;
 }
 
-export function Contact({ products, description }) {
+export function Contact({ products, description, product, heading: Heading = 'h2', redesigned = false }) {
   const { search, key: locationKey } = useLocation();
-  const requestedProduct = new URLSearchParams(search).get('product') || '';
+  const requestedProduct = product || new URLSearchParams(search).get('product') || '';
   const key = useRef(null);
   const submitting = useRef(false);
   const [state, setState] = useState({ status: 'idle', message: '' });
@@ -129,9 +129,9 @@ export function Contact({ products, description }) {
     }
   }
 
-  return <div className="contact-block"><section className="section contact-section" id="contact">
-    <ScrollReveal className="contact-copy"><p className="eyebrow">CONTACT</p><h2>Tell us what you’re bonding.</h2><p>{description}</p></ScrollReveal>
-    <form className="enquiry" onSubmit={submit} onChange={() => { if (!submitting.current) key.current = null; }}>
+  return <div className={redesigned ? "mb-enquiry" : "contact-block"}><section className={redesigned ? "mb-wrap mb-enquiry__grid" : "section contact-section"} id="contact" aria-labelledby="enquiry-title">
+    <div className={redesigned ? "mb-enquiry__copy" : "contact-copy"}><p className={redesigned ? "mb-eyebrow mb-eyebrow--lime" : "eyebrow"}>Contact</p><Heading id="enquiry-title" className={redesigned ? "mb-display" : undefined}>Tell us what you?re bonding.</Heading><p className={redesigned ? "mb-lede" : undefined}>{description}</p></div>
+    <form className={redesigned ? "mb-form" : "enquiry"} onSubmit={submit} onChange={() => { if (!submitting.current) key.current = null; }}>
       <fieldset disabled={state.status === 'loading'} className="enquiry-fields">
         <label>Name<input name="name" autoComplete="name" maxLength="100" required /></label>
         <label>Work email<input name="email" type="email" autoComplete="email" maxLength="254" required /></label>
@@ -139,10 +139,10 @@ export function Contact({ products, description }) {
         <label><span>Phone number <small>(optional)</small></span><input name="phone" type="tel" autoComplete="tel" maxLength="30" /></label>
         <label>Product interest<select name="productInterest" value={selectedInterest} onChange={event => setInterest({ locationKey, value: event.target.value })} required><option value="" disabled>Select a product</option>{products.map(p => <option key={p.slug} value={p.slug}>{p.name}</option>)}<option value="general">General enquiry</option></select></label>
         <label><span>Expected quantity <small>(optional)</small></span><input name="expectedQuantity" maxLength="100" placeholder="e.g. 10 rolls" /></label>
-        <label className="field-full">Application details<textarea name="applicationDetails" rows="4" minLength="10" maxLength="2500" required aria-describedby="application-hint" /><small id="application-hint">Include the part, surface material and operating temperature if known.</small></label>
-        <button className="button field-full" type="submit">{state.status === 'loading' ? 'Sending enquiry…' : 'Send enquiry'}</button>
+        <label className={redesigned ? "mb-form__full" : "field-full"}>Application details<textarea name="applicationDetails" rows="4" minLength="10" maxLength="2500" required aria-describedby="application-hint" /><small id="application-hint">Include the part, surface material and operating temperature if known.</small></label>
+        <button className={redesigned ? "mb-btn mb-form__full" : "button field-full"} type="submit">{state.status === 'loading' ? 'Sending enquiry…' : 'Send enquiry'}</button>
       </fieldset>
-      <p className={'form-status ' + state.status} role={state.status === 'error' ? 'alert' : 'status'}>{state.message}</p>
+      <p className={redesigned && state.status === 'error' ? 'mb-form__error' : 'form-status ' + state.status} role={state.status === 'error' ? 'alert' : 'status'}>{state.message}</p>
     </form>
   </section></div>;
 }

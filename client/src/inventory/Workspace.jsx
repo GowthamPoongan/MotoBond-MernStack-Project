@@ -1,35 +1,29 @@
-import { Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Activity, Archive, Boxes, ClipboardList, LayoutDashboard, PackagePlus, Scissors, ShieldCheck, TriangleAlert, Truck } from 'lucide-react';
-import { Brand } from '../components/Navigation.jsx';
+import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Receipt, CutForm, MasterForm } from './forms.jsx';
-import { format, inventoryColumns, movementColumns, movementFilter, Records, State, Table, useData } from './ui.jsx';
+import { movementColumns, movementFilter, Records, RollBalances, State, Table, useData } from './ui.jsx';
 import './workspace.css';
+import Dashboard from './Dashboard.jsx';
+import { InventoryTable } from './InventoryTable.jsx';
+import { InspectorProvider, useInspector } from './Inspector.jsx';
+import { WorkspaceRefresh } from './refresh.jsx';
+import { WorkspaceBack, WorkspaceNavigationProvider, WorkspaceScrollRestore } from './navigation.jsx';
+import { WorkspaceShell, adminSections, employeeSections } from './WorkspaceShell.jsx';
+import './operational.css';
+import './employee.css';
+import './admin.css';
 
-const employeeNav=[['','Overview',LayoutDashboard],['inventory','Inventory',Boxes],['stock-receipt','Receive stock',PackagePlus],['cutting','Cutting & damage',Scissors],['history','Stock history',Activity]];
-const adminNav=[['dashboard','Dashboard',LayoutDashboard],['products','Products',Archive],['vendors','Vendors',Truck],['inventory','Inventory',Boxes],['adjustments','Stock adjustments',ClipboardList],['alerts','Low-stock alerts',TriangleAlert],['history','Stock history',Activity],['enquiries','Enquiries',ClipboardList]];
-function Overview({base}) {
-  const data=useData('/dashboard/summary');
-  const recent=useData('/dashboard/recent-movements?limit=6');
-  return <><State resource={data}>{s=><div className="ops-kpis">{[['Available metres',s.availableMetres,'m'],['Usable rolls',s.availableRolls,'rolls'],['Damaged length',s.damagedMetres,'m'],['Low-stock products',s.lowStock,'products'],['Usable stock value',s.knownValue,s.valueComplete?'purchase cost':'partial cost']].map(([label,n,unit])=><article key={label}><span>{label}</span><strong>{format(n)}</strong><small>{unit}</small></article>)}</div>}</State>
-    <section className="ops-panel"><div className="ops-row"><h2>Recent stock movements</h2><Link to={base+'/history'}>View history</Link></div>
-    <State resource={recent}>{s=><Table columns={movementColumns.slice(0,6)} items={s.items}/>}</State></section></>;
-}
-function Inventory({base,alerts=false}) {
-  const categories=useData('/inventory-categories');
-  return <Records path={alerts?'/alerts/low-stock':'/inventory'} columns={inventoryColumns(base)}
-    filter={{key:'category',label:'Category',values:categories.data?.items||[]}}/>;
-}
 function RollDetail({base}) {
   const {productId}=useParams();
+  const inspect=useInspector();
   const data=useData('/products/'+productId);
   return <><State resource={data}>{p=><h2>{p.name} <small>{p.sku}</small></h2>}</State>
-    <Records path={'/inventory/'+productId+'/rolls'} filter={{key:'status',label:'Roll condition',values:['AVAILABLE','PARTIALLY_USED','DEPLETED','DAMAGED','WITH_DAMAGE']}}
-      columns={ [['Roll ID',r=><Link to={base+'/rolls/'+r.rollId}>{r.rollId}</Link>],['Original (m)','originalLength'],['Remaining (m)','remainingLength'],['Damaged (m)','damagedLength'],['Status','status'],['Received',r=>new Date(r.receivedAt).toLocaleDateString()]] }/></>;
+    <Records viewKey="rolls" path={'/inventory/'+productId+'/rolls'} filter={{key:'status',label:'Roll condition',values:['AVAILABLE','PARTIALLY_USED','DEPLETED','DAMAGED','WITH_DAMAGE']}}
+      columns={ [['Roll ID',r=><button type="button" className="ops-text-button" onClick={()=>inspect({kind:'roll',id:r.rollId})}>{r.rollId}</button>],['Original (m)','originalLength'],['Remaining (m)','remainingLength'],['Damaged (m)','damagedLength'],['Status','status'],['Received',r=>new Date(r.receivedAt).toLocaleDateString()]] }/></>;
 }
 function PhysicalRoll() {
   const {rollId}=useParams();
   const data=useData('/rolls/'+encodeURIComponent(rollId));
-  return <><State resource={data}>{r=><section className="ops-panel"><h2>{r.rollId}</h2><p>{r.status} · {r.remainingLength} m available of {r.originalLength} m received · {r.damagedLength} m damaged.</p></section>}</State>
+  return <><State resource={data}>{r=><section className="ops-panel"><h2 className="ops-roll-id">{r.rollId}</h2><RollBalances roll={r}/></section>}</State>
     <h2>Roll movements</h2><Records path={'/movements?rollId='+encodeURIComponent(rollId)} columns={movementColumns} searchable={false}/></>;
 }
 function MasterList({kind}) {
@@ -60,9 +54,10 @@ function PurchaseDetail() {
 export default function Workspace({role}) {
   const admin=role==='admin';
   const base='/'+role;
-  const {pathname,state}=useLocation();
-  const nav=admin?adminNav:employeeNav;
+  const {pathname,search,state}=useLocation();
+  const nav=(admin?adminSections:employeeSections).flatMap(([,links])=>links);
   const parts=pathname.slice(base.length).split('/').filter(Boolean);
+  const overview = !parts.length || parts[0] === 'dashboard';
   let title=nav.find(([path])=>path===(parts[0]||''))?.[1]||'Dashboard';
   const action=parts.at(-1);
   if (action==='edit' || action==='create') title=(action==='edit'?'Edit ':'Create ')+(parts[0]==='products'?'product':'vendor');
@@ -70,17 +65,25 @@ export default function Workspace({role}) {
   if (parts[0]==='purchases') title='Purchase details';
   if (parts[0]==='rolls') title='Physical roll';
   if (parts[0]==='inventory' && parts[1]) title='Physical rolls';
-  return <div className="ops"><aside><Brand/><p>{admin?'Administration':'Employee operations'}</p>
-    <nav aria-label={role+' navigation'}>{nav.map(([path,label,Icon])=><NavLink key={path} end={!path} to={base+(path?'/'+path:'')}><Icon size={18}/>{label}</NavLink>)}</nav>
-    <Link className="ops-account" to={base+'/account'}><ShieldCheck size={17}/>Account tools</Link></aside>
-    <main><header><Link to="/">Company website</Link><span>Motobond Industries</span></header><div className="ops-body">
-    <h1>{title}</h1>{state?.notice && <p role="status" className="ops-success">{state.notice}</p>}
-    <Routes><Route index element={<Overview base={base}/>}/><Route path="dashboard" element={<Overview base={base}/>}/>
-    <Route path="inventory" element={<Inventory base={base}/>}/><Route path="inventory/:productId" element={<RollDetail base={base}/>}/><Route path="rolls/:rollId" element={<PhysicalRoll/>}/>
-    <Route path="history" element={<Records path="/movements" columns={movementColumns} filter={movementFilter}/>}/>
+  if (parts[0] === 'cutting') title = 'Cutting & damage';
+  if (action === 'alerts') title = 'Low-stock alerts';
+  const section = { rolls: 'inventory', purchases: 'vendors' }[parts[0]] ?? parts[0];
+  const damage = !admin && section === 'cutting' && new URLSearchParams(search).get('mode') === 'damage';
+  const active = overview ? (admin ? 'dashboard' : '') : damage ? 'cutting?mode=damage' : section;
+  const operation = ['stock-receipt','cutting','adjustments'].includes(parts[0]);
+  const detail = parts[0] === 'rolls' || (parts[0] === 'inventory' && parts.length > 1);
+  return <WorkspaceNavigationProvider><WorkspaceRefresh><InspectorProvider base={base}>
+    <WorkspaceShell role={role} active={active} title={overview ? (admin ? 'Dashboard' : 'Overview') : title} overview={overview}>
+    <WorkspaceScrollRestore />
+    {(operation || detail) && <WorkspaceBack base={base} operation={operation} />}
+    {!overview && <h1>{title}</h1>}{state?.notice && <p role="status" className="ops-success">{state.notice}</p>}
+    <Routes><Route index element={<Dashboard role={role}/>}/><Route path="dashboard" element={<Dashboard role={role}/>}/>
+    <Route path="inventory" element={<InventoryTable key={search} base={base}/>}/><Route path="inventory/:productId" element={<RollDetail base={base}/>}/><Route path="rolls/:rollId" element={<PhysicalRoll/>}/>
+    <Route path="history" element={<Records key={search} path="/movements" columns={movementColumns.map(column => column[0] === 'Roll' ? ['Roll', movement => <Link to={base + '/rolls/' + encodeURIComponent(movement.rollId)}>{movement.rollId}</Link>] : column)} filter={movementFilter}/>}/>
+    <Route path="alerts" element={<InventoryTable key={search} base={base} alerts/>}/>
     {admin?<>{['products','vendors'].map(kind=><Route key={kind} path={kind}><Route index element={<MasterList kind={kind}/>}/><Route path="create" element={<Editor kind={kind}/>}/><Route path=":id/edit" element={<Editor kind={kind}/>}/></Route>)}
-    <Route path="vendors/:id/purchases" element={<VendorPurchases/>}/><Route path="purchases/:id" element={<PurchaseDetail/>}/><Route path="alerts" element={<Inventory base={base} alerts/>}/>
-    <Route path="adjustments" element={<CutForm adjust/>}/><Route path="enquiries" element={<Records path="/enquiries" searchable={false} columns={ [['Company','company'],['Contact','name'],['Email','email'],['Product','productInterest'],['Application','applicationDetails'],['Status','status']] }/>}/></>:
-    <><Route path="stock-receipt" element={<Receipt/>}/><Route path="cutting" element={<CutForm/>}/></>}
-    <Route path="*" element={<p>Page unavailable. <Link to={base}>Return to overview</Link></p>}/></Routes></div></main></div>;
+    <Route path="vendors/:id/purchases" element={<VendorPurchases/>}/><Route path="purchases/:id" element={<PurchaseDetail/>}/>
+    <Route path="adjustments" element={<CutForm adjust/>}/><Route path="enquiries" element={<Records key={search} path="/enquiries" searchable={false} filter={{key:"status",label:"Enquiry status",values:["pending","New","In Progress","Contacted","Closed"],labels:{pending:"Pending"}}} columns={ [['Company','company'],['Contact','name'],['Email','email'],['Product','productInterest'],['Application','applicationDetails'],['Status','status']] }/>}/></>:
+    <><Route path="stock-receipt" element={<Receipt/>}/><Route path="cutting" element={<CutForm key={search} initialMode={new URLSearchParams(search).get('mode') === 'damage' ? 'damage' : 'cuts'}/>}/></>}
+    <Route path="*" element={<p>Page unavailable. <Link to={base}>Return to overview</Link></p>}/></Routes></WorkspaceShell></InspectorProvider></WorkspaceRefresh></WorkspaceNavigationProvider>;
 }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="273" height="47" viewBox="0 0 273 47" role="img" aria-label="Motobond Industries">
+  <path d="M1 40 18 5h15l8 19L53 5h16l17 35H69L60 22 49 40H33l-8-17-8 17Z" fill="#b9f83c"/>
+  <path d="M33 40 53 5h16L49 40Z" fill="#6dab22"/>
+  <path fill="#f5faf7" d="M99 5h5l7 11 7-11h5v22h-4V12l-8 11-8-11v15h-4Zm37-1a11.5 11.5 0 1 1 0 23 11.5 11.5 0 0 1 0-23Zm0 4a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Zm13-3h18v4h-7v18h-4V9h-7Zm30-1a11.5 11.5 0 1 1 0 23 11.5 11.5 0 0 1 0-23Zm0 4a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Zm15-3h10c5 0 7 2 7 5 0 2-1 4-3 5 3 1 4 3 4 5 0 5-3 7-8 7h-10Zm4 4v5h5c3 0 4-1 4-3 0-1-1-2-4-2Zm0 9v5h6c3 0 4-1 4-3 0-1-1-2-4-2Zm27-14a11.5 11.5 0 1 1 0 23 11.5 11.5 0 0 1 0-23Zm0 4a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Zm15-3h4l11 15V5h4v22h-4l-11-15v15h-4Z" transform="translate(3 0) scale(.91 1)"/>
+  <path fill="#f5faf7" d="M244 5h7c8 0 12 4 12 11s-4 11-12 11h-7Zm4 4v14h3c5 0 8-2 8-7s-3-7-8-7Z"/>
+  <text x="93" y="42" font-family="Arial, sans-serif" font-weight="700" font-size="10" letter-spacing="5" fill="#f5faf7">INDUSTRIES</text>
+</svg>

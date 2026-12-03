@@ -6,8 +6,8 @@ import { ChevronDown, Menu } from 'lucide-react';
 const links = [['Products', 'products'], ['Industries', 'industries'], ['Capabilities', 'capabilities'], ['Contact', 'contact']];
 const contactEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim();
 
-export function Brand() {
-  return <Link className="brand" to="/#top"><img src="/assets/motobond-logo.svg" width="273" height="47" alt="Motobond Industries" /></Link>;
+export function Brand({ src = '/assets/motobond-logo.svg' } = {}) {
+  return <Link className="brand" to="/#top"><img src={src} width="273" height="47" alt="Motobond Industries" /></Link>;
 }
 
 export function Navbar() {

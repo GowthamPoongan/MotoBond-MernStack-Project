@@ -5,8 +5,8 @@ import { connectDatabase, initializeContent } from './db.js';
 
 if (config.database) {
   try {
-    await connectDatabase(config.database);
-    await initializeContent();
+    await connectDatabase(config.database, config.production ? 'motobond_demo' : undefined);
+    if (!config.production) await initializeContent();
   } catch (error) {
     await mongoose.disconnect().catch(() => {});
     if (config.production) {

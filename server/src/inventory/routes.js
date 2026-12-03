@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { requireDatabase } from '../db.js';
+import { requireDemoAccess } from '../demo-access.js';
+import { enquiryStatuses } from '../../../shared/content.js';
 import { Product, Enquiry } from '../models.js';
 import { Vendor, Purchase, Roll, Movement } from './models.js';
 import { objectId, positive, note, receive, changeStock, transact } from './service.js';
@@ -90,10 +92,7 @@ async function inventoryPage(req,res) {
   const total = result.count[0]?.total || 0;
   sendResponse(res, responses.inventory, { items: result.items, total, page, pages: Math.ceil(total / limit) });
 }
-const guarded = [(req,res,next) => {
-  if (process.env.NODE_ENV === 'production' && process.env.ENABLE_DEMO_PORTALS !== 'true') return res.status(403).json({ message: 'Assignment demonstration access is disabled.' });
-  next();
-}, requireDatabase];
+const guarded = [requireDemoAccess];
 for (const [path, model] of [['products',Product],['vendors',Vendor]]) {
   const schema = model === Product ? productResponse : responses.vendor;
   const listSchema = pageOf(schema);
@@ -152,7 +151,13 @@ inventory.get(['/movements','/cuts','/dashboard/recent-movements'], ...guarded, 
 });
 inventory.get('/movements/:id', ...guarded, async (req,res) => sendResponse(res, responses.movement, await found(Movement.findById(objectId(req.params.id)).lean())));
 const enquiryPage = pageOf(enquiryResponse);
-inventory.get('/enquiries', ...guarded, async (req,res) => sendResponse(res, enquiryPage, await list(Enquiry,{},req.query)));
+inventory.get('/enquiries', ...guarded, async (req,res) => {
+  const filter = {};
+  if (req.query.status === 'pending') filter.status = { $in: ['New', 'In Progress'] };
+  else if (req.query.status && enquiryStatuses.includes(req.query.status)) filter.status = req.query.status;
+  else if (req.query.status) fail(422, 'Invalid enquiry status.');
+  sendResponse(res, enquiryPage, await list(Enquiry,filter,req.query));
+});
 inventory.get(['/dashboard/summary','/dashboard/inventory-valuation'], ...guarded, async (_req,res) => {
   const [totals] = await Product.aggregate([...inventoryPipeline({},false),{ $group: { _id: null, products: { $sum: 1 },
     availableRolls: { $sum: '$availableRolls' }, availableMetres: { $sum: '$availableMetres' }, damagedMetres: { $sum: '$damagedMetres' },

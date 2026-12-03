@@ -4,8 +4,8 @@ import { catalogSeed, defaultContent } from '../../shared/content.js';
 import { story } from '../../shared/story.js';
 import { Content, Enquiry, Product, Session, User } from './models.js';
 
-export async function connectDatabase(uri) {
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
+export async function connectDatabase(uri, databaseName) {
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000, ...(databaseName ? { dbName: databaseName } : {}) });
   await Promise.all([Content, Enquiry, Product, Session, User, Vendor, Purchase, Roll, Movement, Operation].map(model => model.createIndexes()));
 }
 

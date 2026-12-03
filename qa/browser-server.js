@@ -1,6 +1,9 @@
 import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
 import { randomBytes } from 'node:crypto';
 const replica=await MongoMemoryReplSet.create({binary:{version:'8.0.12'},replSet:{count:1}});
+process.env.NODE_ENV='test';
+process.env.HOST='127.0.0.1';
+process.env.ENABLE_DEMO_PORTALS='true';
 process.env.MONGODB_URI=replica.getUri('browser_demo');
 process.env.JWT_SECRET=randomBytes(48).toString('hex');
 process.env.PUBLIC_SITE_URL='http://127.0.0.1:4190';

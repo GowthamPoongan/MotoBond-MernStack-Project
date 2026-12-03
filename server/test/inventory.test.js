@@ -9,6 +9,8 @@ import { receive, changeStock, transact } from '../src/inventory/service.js';
 import { Roll, Purchase, Movement } from '../src/inventory/models.js';
 
 test('roll ledger and REST operations on a real replica set', { skip: !process.env.TEST_MONGODB_URI }, async t => {
+  process.env.NODE_ENV = 'test';
+  process.env.ENABLE_DEMO_PORTALS = 'true';
   const uri = new URL(process.env.TEST_MONGODB_URI);
   uri.pathname = '/motobond_test_' + randomUUID().replaceAll('-','');
   await connectDatabase(uri.href);
@@ -23,6 +25,15 @@ test('roll ledger and REST operations on a real replica set', { skip: !process.e
     const data = await res.json();
     assert.equal(res.status,status,JSON.stringify(data));
     return data;
+  }
+  assert.equal((await request('/demo-access')).enabled, true);
+  process.env.NODE_ENV = 'production';
+  try {
+    assert.equal((await request('/demo-access')).enabled, false);
+    await request('/inventory', undefined, 'GET', randomUUID(), 403);
+    await request('/cuts', {}, 'POST', randomUUID(), 403);
+  } finally {
+    process.env.NODE_ENV = 'test';
   }
   const product = {sku:'DEMO-TEST',name:'Test foam',slug:'test-foam',description:'Test adhesive',category:'BOND',minimumStock:470};
   const { _id: productId } = await request('/products',product);

@@ -75,7 +75,7 @@ h1,h2,h3{font-family:"Manrope Variable","Inter Variable",sans-serif}
 .enquiry .form-status.error,.portal-error{color:#9c2527}
 button:disabled{opacity:.55;cursor:not-allowed}
 .portal-layout{min-height:100vh;background:linear-gradient(145deg,#edf7ff,#f7fbf8 62%,#eaf6ee);padding-bottom:58px}
-.portal-header{min-height:72px;padding:14px max(22px,calc((100vw - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px;background:white;border-bottom:1px solid #dcebe2}
+.portal-header{position:sticky;top:0;z-index:20;min-height:72px;padding:14px max(22px,calc((100vw - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px;background:white;border-bottom:1px solid #dcebe2}
 .portal-header .text-button{white-space:nowrap}
 .portal-login{width:min(455px,calc(100% - 36px));margin:clamp(28px,9vh,105px) auto 0}
 .portal-card{padding:clamp(19px,3vw,30px);border:1px solid #dcebe2;border-radius:20px;background:#fff}

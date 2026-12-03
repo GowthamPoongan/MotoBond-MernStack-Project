@@ -1,17 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
-import { api } from './api.js';
+import { lazy, Suspense, useEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { DemoAccessProvider, DemoWorkspace } from './DemoAccess.jsx';
 import { metadata } from '../../shared/metadata.js';
-import { story } from '../../shared/story.js';
-import { catalogSeed, defaultContent } from '../../shared/content.js';
-import { Hero, Introduction, AssemblyStory, Benefits, Performance } from './components/Landing.jsx';
-import { ApplicationShortcuts, Contact, ProductCatalog } from './components/Catalog.jsx';
-import { Navbar, Footer } from './components/Navigation.jsx';
 const Portal = lazy(() => import('./pages/Portal.jsx').then(module => ({ default: module.Portal })));
 const Workspace = lazy(() => import('./inventory/Workspace.jsx'));
-const Company = lazy(() => import('./pages/Company.jsx').then(module => ({default:module.Company})));
-
-const previewCatalog = catalogSeed(story);
+const PublicSite = lazy(() => import('./public-site/PublicSite.jsx'));
 
 function RouteMetadata() {
   const { pathname, hash, key } = useLocation();
@@ -51,38 +44,13 @@ function RouteMetadata() {
   return null;
 }
 
-function PublicPage({ standalone = false }) {
-  const [products, setProducts] = useState(previewCatalog);
-  const [copy, setCopy] = useState(defaultContent);
-  useEffect(() => {
-    const controller = new AbortController();
-    api('/products', { signal: controller.signal }).then(data => setProducts(data.items)).catch(() => {});
-    if (!standalone) api('/content', { signal: controller.signal }).then(setCopy).catch(() => {});
-    return () => controller.abort();
-  }, [standalone]);
-
-  return <>
-    <Navbar />
-    <main id="top">
-      {!standalone && <><Hero /><ApplicationShortcuts products={products} /><Introduction description={copy.intro} /><AssemblyStory /></>}
-      <ProductCatalog products={products} standalone={standalone} />
-      {!standalone && <><Benefits /><Performance /><Contact products={products} description={copy.contact} /></>}
-    </main>
-    <Footer />
-  </>;
-}
-
 export default function App() {
-  return <>
+  return <DemoAccessProvider>
     <RouteMetadata />
     <Suspense fallback={<p className="route-loading" role="status">Loading…</p>}><Routes>
-      <Route path="/" element={<PublicPage />} />
-      <Route path="/products" element={<PublicPage standalone />} />
-      {['about','industries','capabilities','contact'].map(page=><Route key={page} path={'/'+page} element={<Company page={page}/>}/>)}
-      <Route path="/products/:slug" element={<Company page="detail"/>}/>
       {['employee','admin'].map(role=><Route key={role} path={'/'+role+'/account'} element={<Portal key={role} role={role}/>}/>)}
-      {['employee','admin'].map(role=><Route key={role} path={'/'+role+'/*'} element={<Workspace key={role} role={role}/>}/>)}
-      <Route path="*" element={<main className="section"><h1>Page not found</h1><Link to="/">Back to Motobond</Link></main>} />
+      {['employee','admin'].map(role=><Route key={role} path={'/'+role+'/*'} element={<DemoWorkspace role={role}><Workspace key={role} role={role}/></DemoWorkspace>}/>)}
+      <Route path="*" element={<PublicSite />} />
     </Routes></Suspense>
-  </>;
+  </DemoAccessProvider>;
 }

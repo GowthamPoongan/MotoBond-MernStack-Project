@@ -11,6 +11,7 @@
   ],
   "scripts": {
     "demo:api": "node server/src/demo.js",
+    "demo": "concurrently -k -n API,WEB \"npm run demo:api\" \"npm run dev -w client\"",
     "seed:demo": "node server/src/seed-demo.js",
     "test:browser": "playwright test",
     "dev": "concurrently -k -n API,WEB \"npm run dev -w server\" \"npm run dev -w client\"",
