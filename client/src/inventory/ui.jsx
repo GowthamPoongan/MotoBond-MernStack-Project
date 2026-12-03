@@ -44,7 +44,7 @@ export function State({resource,children}) {
   return <>{resource.error && <p className="ops-stale" role="status">Results may be stale. <button type="button" onClick={resource.reload}>Retry</button></p>}{children(resource.data)}</>;
 }
 export function Table({columns,items}) {
-  if (!items.length) return <p className="ops-state">No matching records.</p>;
+  if (!Array.isArray(items) || !items.length) return <p className="ops-state">No matching records.</p>;
   return <div className="ops-table-scroll"><table className="ops-record-table" role="table">
     <thead role="rowgroup"><tr role="row">{columns.map(([label])=><th scope="col" role="columnheader" key={label}>{label}</th>)}</tr></thead>
     <tbody role="rowgroup">{items.map(row=><tr role="row" key={row._id}>
