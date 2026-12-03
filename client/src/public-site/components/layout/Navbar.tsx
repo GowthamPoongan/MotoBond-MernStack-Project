@@ -44,7 +44,7 @@ function Breadcrumbs({ pathname, productName }: { pathname: string; productName?
 
 export function Navbar() {
   const demo = useDemoAccess() === 'enabled'
-  const staffLabel = demo ? 'Staff demo' : 'Staff sign in'
+  const staffLabel = 'Login'
   const workspaces = staffWorkspaces.map(item => ({ ...item, to: demo
     ? (item.role === 'admin' ? '/admin/dashboard' : '/employee')
     : '/' + item.role + '/account' }))

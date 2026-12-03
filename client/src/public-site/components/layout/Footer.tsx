@@ -5,7 +5,7 @@ import { usePublicCatalog } from '../../CatalogData'
 const contactEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim()
 
 export function Footer() {
-  const staff = useDemoAccess() === 'enabled' ? 'Staff demo' : 'Staff sign in'
+  const staff = 'Login'
   const { products } = usePublicCatalog()
   return (
     <footer className="mb-footer">

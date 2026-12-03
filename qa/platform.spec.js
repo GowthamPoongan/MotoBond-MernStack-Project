@@ -235,7 +235,7 @@ test('staff demo opens both dashboards and pending enquiries link to the filtere
     ['Administrator workspace', '/admin/dashboard', 'Inventory dashboard']
   ]) {
     await page.goto('/');
-    await page.getByRole('button', {name:'Staff demo', exact:true}).click();
+    await page.getByRole('button', {name:'Login', exact:true}).click();
     await page.locator('#mb-staff-menu').getByRole('link', {name:new RegExp(title)}).click();
     await expect(page).toHaveURL(new RegExp(path + '$'));
     await expect(page.getByRole('heading', {name:heading, exact:true})).toBeVisible();
